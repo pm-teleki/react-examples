@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import "./App.css";
 
@@ -16,12 +16,16 @@ function App() {
         return selected * 2;
     };
 
+    const costlyResult = useMemo(() => {
+        return costlyFunction();
+    }, [selected]);
+
     return (
         <>
             <p>
                 Selected: {selected}
                 <br />
-                Result: {costlyFunction()}
+                Result: {costlyResult}
                 <br />
                 Other: {other}
                 <br />
