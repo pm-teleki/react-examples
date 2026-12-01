@@ -1,6 +1,7 @@
 import { BrowserRouter, NavLink, Route, Routes, useParams } from "react-router-dom";
 import "./App.css";
 import UseMemoExample from "./components/UseMemoExample";
+import { Container, Nav, Navbar, NavDropdown } from "react-bootstrap";
 
 function Home() {
     return <main>HOME</main>;
@@ -14,11 +15,17 @@ function Customer() {
 function App() {
     return (
         <BrowserRouter>
-            <header>
-                <NavLink to="/">Home</NavLink>
-                <NavLink to="/useMemo">UseMemo</NavLink>
-                <NavLink to="/customer/John">useParams</NavLink>
-            </header>
+            <Navbar className="bg-body-tertiary">
+                <Container>
+                    <Navbar.Brand href="/">ReactExamples</Navbar.Brand>
+                    <Nav className="me-auto">
+                        <NavDropdown title="React Hooks" id="basic-nav-dropdown">
+                            <NavDropdown.Item href="/useMemo">useMemo</NavDropdown.Item>
+                            <NavDropdown.Item href="/customer/John">useParams</NavDropdown.Item>
+                        </NavDropdown>
+                    </Nav>
+                </Container>
+            </Navbar>
 
             <Routes>
                 <Route path="/" element={<Home />} />
