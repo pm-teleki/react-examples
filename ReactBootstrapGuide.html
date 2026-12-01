@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="hu">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Bootstrap menü létrehozása</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap"
+        />
+        <style>
+            /* Layout: kockás füzetlap – bal oldalon ragadós fejezetlista, jobbra egy olvasóoszlop; fájlonként egy „lap” kártya */
+            :root {
+                --paper: #f6f7f3;
+                --sheet: #ffffff;
+                --grid: #dfe6ee;
+                --text: #1d2430;
+                --muted: #5b6676;
+                --line: #d5dce5;
+                --ink: #2547a8; /* X – golyóstoll */
+                --pencil: #b8432f; /* O – piros ceruza */
+                --mark: #fff1a8; /* szövegkiemelő az új sorokhoz */
+                --mark-edge: #e3c43a;
+                --code-bg: #f1f3f6;
+                --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+                --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+                --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root:not([data-theme="light"]) {
+                    --paper: #14181e;
+                    --sheet: #1b2028;
+                    --grid: #20262f;
+                    --text: #e4e8ee;
+                    --muted: #9aa5b4;
+                    --line: #2e3643;
+                    --ink: #8ea8ff;
+                    --pencil: #f08a74;
+                    --mark: #4a4216;
+                    --mark-edge: #b89a2a;
+                    --code-bg: #12161c;
+                    color-scheme: dark;
+                }
+            }
+            :root[data-theme="dark"] {
+                --paper: #14181e;
+                --sheet: #1b2028;
+                --grid: #20262f;
+                --text: #e4e8ee;
+                --muted: #9aa5b4;
+                --line: #2e3643;
+                --ink: #8ea8ff;
+                --pencil: #f08a74;
+                --mark: #4a4216;
+                --mark-edge: #b89a2a;
+                --code-bg: #12161c;
+                color-scheme: dark;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background-color: var(--paper);
+                background-image:
+                    linear-gradient(var(--grid) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+                background-size: 24px 24px;
+                color: var(--text);
+                font: 16px/1.65 var(--font-body);
+            }
+            .page {
+                max-width: 1180px;
+                margin: 0 auto;
+                padding-inline: 16px;
+                padding-block: 2.5rem 4rem;
+                display: grid;
+                gap: 2.5rem;
+            }
+            @media (min-width: 980px) {
+                .page {
+                    grid-template-columns: 15rem minmax(0, 1fr);
+                    padding-inline: 24px;
+                }
+            }
+
+            /* fejléc */
+            .intro {
+                grid-column: 1 / -1;
+                max-width: 46rem;
+            }
+            .eyebrow {
+                font: 600 0.78rem/1 var(--font-mono);
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--muted);
+                margin: 0 0 0.9rem;
+            }
+            h1 {
+                font: 800 clamp(2.2rem, 6vw, 3.6rem)/1.05 var(--font-display);
+                margin: 0 0 1rem;
+                text-wrap: balance;
+                letter-spacing: -0.01em;
+            }
+            h1 .x {
+                color: var(--ink);
+            }
+            h1 .o {
+                color: var(--pencil);
+            }
+            .lede {
+                font-size: 1.12rem;
+                margin: 0 0 1rem;
+                max-width: 40rem;
+            }
+            .howto {
+                display: grid;
+                gap: 0.6rem;
+                grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+                margin-top: 1.5rem;
+                padding: 0;
+                list-style: none;
+            }
+            .howto li {
+                background: var(--sheet);
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                padding: 0.75rem 0.9rem;
+                font-size: 0.92rem;
+            }
+            .howto b {
+                display: block;
+                font-family: var(--font-display);
+                font-size: 1rem;
+                margin-bottom: 0.15rem;
+            }
+
+            /* tartalomjegyzék */
+            nav.toc {
+                font-size: 0.92rem;
+                min-width: 0;
+            }
+            @media (min-width: 980px) {
+                nav.toc {
+                    position: sticky;
+                    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+                    align-self: start;
+                    max-height: calc(100vh - 3rem);
+                    overflow-y: auto;
+                }
+            }
+            nav.toc h2 {
+                font: 600 0.78rem/1 var(--font-mono);
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--muted);
+                margin: 0 0 0.75rem;
+            }
+            nav.toc ol {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                display: grid;
+                gap: 0.15rem;
+            }
+            nav.toc a {
+                display: grid;
+                grid-template-columns: 1.8rem 1fr;
+                gap: 0.4rem;
+                align-items: baseline;
+                padding: 0.3rem 0.5rem;
+                border-radius: 4px;
+                color: var(--text);
+                text-decoration: none;
+            }
+            nav.toc a:hover {
+                background: var(--sheet);
+            }
+            nav.toc a .n {
+                font: 600 0.85rem var(--font-mono);
+                color: var(--ink);
+                font-variant-numeric: tabular-nums;
+            }
+            nav.toc a.is-done {
+                color: var(--muted);
+            }
+            nav.toc a.is-done .n::after {
+                content: " ✓";
+                color: var(--pencil);
+            }
+
+            /* fejezetek */
+            main {
+                min-width: 0;
+                display: grid;
+                gap: 3.5rem;
+            }
+            .chapter {
+                min-width: 0;
+                display: grid;
+                gap: 1.25rem;
+                scroll-margin-top: 1.5rem;
+            }
+            .ch-head {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                gap: 1rem;
+                align-items: start;
+            }
+            .ch-num {
+                width: 3.25rem;
+                height: 3.25rem;
+                display: grid;
+                place-items: center;
+                border: 2px solid var(--text);
+                background: var(--sheet);
+                font: 800 1.5rem/1 var(--font-display);
+                font-variant-numeric: tabular-nums;
+            }
+            .ch-meta {
+                margin: 0 0 0.2rem;
+                font: 0.82rem/1.4 var(--font-mono);
+                color: var(--muted);
+            }
+            .ch-meta .hash {
+                color: var(--pencil);
+                font-weight: 600;
+            }
+            h2 {
+                font: 800 clamp(1.45rem, 3.4vw, 1.9rem)/1.15 var(--font-display);
+                margin: 0;
+                text-wrap: balance;
+            }
+            .done {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                margin-top: 0.5rem;
+                font-size: 0.88rem;
+                color: var(--muted);
+                cursor: pointer;
+            }
+            .done input {
+                width: 1.05rem;
+                height: 1.05rem;
+                accent-color: var(--pencil);
+            }
+            .chapter > p,
+            .chapter > ul {
+                margin: 0;
+                max-width: 46rem;
+            }
+
+            .file {
+                min-width: 0;
+                background: var(--sheet);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                padding: 1.25rem clamp(1rem, 3vw, 1.6rem);
+                display: grid;
+                gap: 0.9rem;
+            }
+            .file > * {
+                margin: 0;
+                min-width: 0;
+            }
+            .file h3 {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.6rem;
+                align-items: center;
+                font: 600 1rem/1.3 var(--font-mono);
+            }
+            .badge {
+                font: 600 0.7rem/1 var(--font-body);
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                padding: 0.32rem 0.5rem;
+                border-radius: 3px;
+                border: 1px solid currentColor;
+            }
+            .badge.new {
+                color: var(--ink);
+            }
+            .badge.mod {
+                color: var(--pencil);
+            }
+            .badge.cmd {
+                color: var(--muted);
+            }
+            .file ol,
+            .file ul {
+                padding-left: 1.3rem;
+                display: grid;
+                gap: 0.45rem;
+            }
+            .file li > p {
+                margin: 0.35rem 0 0;
+            }
+
+            code {
+                font-family: var(--font-mono);
+                font-size: 0.9em;
+            }
+            :not(pre) > code {
+                background: var(--code-bg);
+                padding: 0.08em 0.32em;
+                border-radius: 3px;
+                overflow-wrap: anywhere;
+            }
+            pre {
+                margin: 0;
+                font: 0.86rem/1.55 var(--font-mono);
+                tab-size: 4;
+            }
+            pre.hint {
+                background: var(--code-bg);
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                padding: 0.75rem 0.9rem;
+                overflow-x: auto;
+                margin-top: 0.4rem;
+            }
+            .note {
+                border-left: 3px solid var(--pencil);
+                padding: 0.15rem 0 0.15rem 0.9rem;
+                color: var(--text);
+                font-size: 0.95rem;
+            }
+            .note b {
+                color: var(--pencil);
+            }
+            .check {
+                font-size: 0.95rem;
+                color: var(--muted);
+            }
+            .check b {
+                color: var(--text);
+            }
+
+            /* rejtett megoldás */
+            .solution {
+                border: 1px dashed var(--line);
+                border-radius: 6px;
+                overflow: hidden;
+            }
+            .sol-bar {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.5rem 0.75rem;
+                background: var(--code-bg);
+                border-bottom: 1px dashed var(--line);
+                font-size: 0.85rem;
+                color: var(--muted);
+            }
+            .sol-bar .legend {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+            }
+            .sol-bar .legend i {
+                width: 0.9rem;
+                height: 0.9rem;
+                background: var(--mark);
+                border-left: 3px solid var(--mark-edge);
+                display: inline-block;
+            }
+            .sol-actions {
+                display: flex;
+                gap: 0.4rem;
+            }
+            button {
+                font: 600 0.85rem/1 var(--font-body);
+                color: var(--sheet);
+                background: var(--text);
+                border: 0;
+                border-radius: 4px;
+                padding: 0.55rem 0.8rem;
+                cursor: pointer;
+            }
+            button.ghost {
+                background: transparent;
+                color: var(--text);
+                border: 1px solid var(--line);
+            }
+            button:focus-visible,
+            a:focus-visible,
+            input:focus-visible {
+                outline: 2px solid var(--ink);
+                outline-offset: 2px;
+            }
+            .code-wrap {
+                position: relative;
+                background: var(--code-bg);
+            }
+            .code-wrap pre {
+                padding: 0.6rem 0;
+                overflow-x: auto;
+            }
+            .code-wrap .l {
+                display: block;
+                padding: 0 0.9rem;
+                min-height: 1.55em;
+                white-space: pre;
+                border-left: 3px solid transparent;
+            }
+            .code-wrap .l.add {
+                background: var(--mark);
+                border-left-color: var(--mark-edge);
+            }
+            .solution:not(.open) .code-wrap {
+                max-height: 8.5rem;
+                overflow: hidden;
+            }
+            .solution:not(.open) .code-wrap pre {
+                filter: blur(5px);
+                user-select: none;
+                pointer-events: none;
+            }
+            .solution:not(.open) .copy {
+                display: none;
+            }
+            @media (prefers-reduced-motion: no-preference) {
+                .code-wrap pre {
+                    transition: filter 0.25s ease;
+                }
+            }
+
+            footer {
+                grid-column: 1 / -1;
+                color: var(--muted);
+                font-size: 0.88rem;
+                border-top: 1px solid var(--line);
+                padding-top: 1.25rem;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="page">
+            <header class="intro">
+                <p class="eyebrow">React 19 + Vite · Bootstrap menü</p>
+                <h1>Bootstrap menü: <span class="x">React</span> navigáció</h1>
+                <p class="lede">
+                    Ez az útmutató egyetlen gyakorlathoz segít: telepíteni, módosítani és
+                    ellenőrizni a Bootstrap menüvel kapcsolatos lépéseket. A fejezetben fájlonként
+                    láthatod, mit kell megírnod. A végére működő Bootstrap menüsor lesz a React
+                    alkalmazás tetején.
+                </p>
+            </header>
+
+            <nav class="toc" aria-label="Fejezetek">
+                <h2>Fejezetek</h2>
+                <ol id="toc"></ol>
+            </nav>
+
+            <main>
+                <section class="chapter" id="lepes-1" data-title="Bootstrap menü">
+                    <div class="ch-head">
+                        <div class="ch-num">1</div>
+                        <div>
+                            <p class="ch-meta">
+                                <span class="hash">20c63fdd</span> · bootstrap menu
+                            </p>
+                            <h2>Bootstrap menü létrehozása</h2>
+                            <label class="done"
+                                ><input type="checkbox" id="done-1" /> Ezzel a lépéssel kész
+                                vagyok</label
+                            >
+                        </div>
+                    </div>
+                    <p>
+                        A sima HTML <code>&lt;header&gt;</code> helyett Bootstrap stílusú navigációt
+                        építünk. Telepítsük a Bootstrapet és a React komponensként használható React
+                        Bootstrap csomagot.
+                    </p>
+
+                    <article class="file">
+                        <h3><span class="badge cmd">terminál</span>függőségek telepítése</h3>
+                        <ol>
+                            <li>
+                                A projekt gyökérmappájában futtasd:
+                                <pre
+                                    class="hint"
+                                ><code>npm install bootstrap react-bootstrap</code></pre>
+                            </li>
+                            <li>
+                                Ellenőrizd a <code>package.json</code>
+                                <code>dependencies</code> részét: mindkét csomagnak szerepelnie kell
+                                benne.
+                            </li>
+                        </ol>
+                        <p class="note">
+                            <b>Miért kell mindkettő?</b> A <code>bootstrap</code> tartalmazza a
+                            CSS-t és a Bootstrap stílusait, a <code>react-bootstrap</code> pedig a
+                            Reactban használható, előre elkészített komponenseket.
+                        </p>
+                    </article>
+
+                    <article class="file">
+                        <h3><span class="badge mod">módosítás</span>src/main.jsx</h3>
+                        <ol>
+                            <li>
+                                Az index-CSS importja után importáld be a Bootstrap teljes
+                                stíluslapját:
+                                <pre
+                                    class="hint"
+                                ><code>import "bootstrap/dist/css/bootstrap.min.css";</code></pre>
+                            </li>
+                        </ol>
+                    </article>
+
+                    <article class="file">
+                        <h3><span class="badge mod">módosítás</span>src/App.jsx</h3>
+                        <ol>
+                            <li>
+                                Vizsgáld meg hogyan épül fel a ReactBootstrap menü, és milyen
+                                komponenseket használ.
+                                <br />
+                                <a
+                                    href="https://react-bootstrap.github.io/docs/components/navbar"
+                                    target="_blank"
+                                    >React Bootstrap Navbar</a
+                                >
+                            </li>
+                            <li>
+                                Másold be a honlapon lévő példát a <code>src/App.jsx</code> (Navbar
+                                blokk és tartalma)
+                            </li>
+                            <li>
+                                Importáld a szükséges komponenseket a fájl tetején:
+                                <code>Container, Nav, Navbar, NavDropdown</code>
+                            </li>
+                            <li>
+                                Már pontosan ugyanaz a menü látszik, mint a React Bootstrap
+                                példában. Neked törölni a felesleges pontokat, és a linkeket
+                                hozzáigazítani a saját útvonaladhoz.
+                            </li>
+                            <li>
+                                A React Exmples brand linkje a főmenübe mutasson, a legördülő
+                                menüben pedig a két React Hook példát érjük el.
+                            </li>
+                        </ol>
+                        <div class="solution">
+                            <div class="sol-bar">
+                                <span class="legend"
+                                    ><i aria-hidden="true"></i>src/App.jsx – teljes fájl, kiemelve
+                                    az új sorokat</span
+                                >
+                                <span class="sol-actions"
+                                    ><button type="button" class="ghost copy">Másolás</button
+                                    ><button
+                                        type="button"
+                                        class="reveal"
+                                        aria-expanded="false"
+                                        aria-controls="sol-23"
+                                    >
+                                        Megoldás mutatása
+                                    </button></span
+                                >
+                            </div>
+                            <div class="code-wrap" id="sol-23" inert aria-hidden="true">
+                                <pre><code><span class="l">import { BrowserRouter, NavLink, Route, Routes, useParams } from "react-router-dom";</span><span class="l">import "./App.css";</span><span class="l">import UseMemoExample from "./components/UseMemoExample";</span><span class="l add">import { Container, Nav, Navbar, NavDropdown } from "react-bootstrap";</span><span class="l"></span><span class="l">function Home() {</span><span class="l">    return &lt;main&gt;HOME&lt;/main&gt;;</span><span class="l">}</span><span class="l"></span><span class="l">function Customer() {</span><span class="l">    const { name } = useParams();</span><span class="l">    return &lt;h1&gt;Hello, {name}!&lt;/h1&gt;;</span><span class="l">}</span><span class="l"></span><span class="l">function App() {</span><span class="l">    return (</span><span class="l">        &lt;BrowserRouter&gt;</span><span class="l add">            &lt;Navbar className="bg-body-tertiary"&gt;</span><span class="l add">                &lt;Container&gt;</span><span class="l add">                    &lt;Navbar.Brand href="/"&gt;ReactExamples&lt;/Navbar.Brand&gt;</span><span class="l add">                    &lt;Nav className="me-auto"&gt;</span><span class="l add">                        &lt;NavDropdown title="React Hooks" id="basic-nav-dropdown"&gt;</span><span class="l add">                            &lt;NavDropdown.Item href="/useMemo"&gt;useMemo&lt;/NavDropdown.Item&gt;</span><span class="l add">                            &lt;NavDropdown.Item href="/customer/John"&gt;useParams&lt;/NavDropdown.Item&gt;</span><span class="l add">                        &lt;/NavDropdown&gt;</span><span class="l add">                    &lt;/Nav&gt;</span><span class="l add">                &lt;/Container&gt;</span><span class="l add">            &lt;/Navbar&gt;</span><span class="l"></span><span class="l">            &lt;Routes&gt;</span><span class="l">                &lt;Route path="/" element={&lt;Home /&gt;} /&gt;</span><span class="l">                &lt;Route path="/useMemo" element={&lt;UseMemoExample /&gt;} /&gt;</span><span class="l">                &lt;Route path="/customer/:name" element={&lt;Customer /&gt;} /&gt;</span><span class="l">            &lt;/Routes&gt;</span><span class="l">        &lt;/BrowserRouter&gt;</span><span class="l">    );</span><span class="l">}</span><span class="l"></span><span class="l">export default App;</span></code></pre>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="file">
+                        <h3><span class="badge mod">módosítás</span>src/App.css</h3>
+                        <ol>
+                            <li>
+                                Az új menü nem használja a régi <code>header</code> stílust, ezért
+                                töröld a fájl teljes tartalmát.
+                            </li>
+                        </ol>
+                    </article>
+
+                    <article class="file">
+                        <h3><span class="badge cmd">ellenőrzés</span>indítás és tesztelés</h3>
+                        <ol>
+                            <li>Indítsd vagy frissítsd a szervert: <code>npm run dev</code>.</li>
+                            <li>Nyisd le a <code>React Hooks</code> legördülő menüt.</li>
+                            <li>
+                                Válaszd a <code>useMemo</code> vagy a <code>useParams</code> pontot,
+                                és ellenőrizd, hogy a tartalom vált.
+                            </li>
+                        </ol>
+                    </article>
+                    <p class="check">
+                        <b>Ellenőrzés:</b> Bootstrap stílusú felső menüsor látszik, a brand balra
+                        van, a legördülő menü pedig eléri mindkét példát.
+                    </p>
+                </section>
+            </main>
+
+            <footer>Kész a Bootstrap menü — ellenőrizd a navigációt böngészőben!</footer>
+        </div>
+
+        <script>
+            (function () {
+                // tartalomjegyzék a fejezetekből
+                var toc = document.getElementById("toc");
+                var chapters = document.querySelectorAll(".chapter");
+                chapters.forEach(function (ch, i) {
+                    var li = document.createElement("li");
+                    var a = document.createElement("a");
+                    a.href = "#" + ch.id;
+                    a.innerHTML = '<span class="n">' + (i + 1) + "</span><span></span>";
+                    a.lastChild.textContent = ch.dataset.title;
+                    li.appendChild(a);
+                    toc.appendChild(li);
+                });
+
+                // „kész” jelölők – csak kényelmi funkció, hiba esetén is működik az oldal
+                function load(id) {
+                    try {
+                        return localStorage.getItem("amoba-" + id) === "1";
+                    } catch (e) {
+                        return false;
+                    }
+                }
+                function save(id, v) {
+                    try {
+                        localStorage.setItem("amoba-" + id, v ? "1" : "0");
+                    } catch (e) {}
+                }
+                chapters.forEach(function (ch, i) {
+                    var box = ch.querySelector(".done input");
+                    var link = toc.children[i].firstChild;
+                    box.checked = load(box.id);
+                    link.classList.toggle("is-done", box.checked);
+                    box.addEventListener("change", function () {
+                        save(box.id, box.checked);
+                        link.classList.toggle("is-done", box.checked);
+                    });
+                });
+
+                // megoldás felfedése és másolása
+                document.querySelectorAll(".solution").forEach(function (sol) {
+                    var btn = sol.querySelector(".reveal");
+                    var copy = sol.querySelector(".copy");
+                    var wrap = sol.querySelector(".code-wrap");
+                    btn.addEventListener("click", function () {
+                        var open = sol.classList.toggle("open");
+                        btn.setAttribute("aria-expanded", open ? "true" : "false");
+                        btn.textContent = open ? "Elrejtés" : "Megoldás mutatása";
+                        wrap.inert = !open;
+                        wrap.setAttribute("aria-hidden", open ? "false" : "true");
+                    });
+                    copy.addEventListener("click", function () {
+                        var text = Array.prototype.map
+                            .call(sol.querySelectorAll(".l"), function (l) {
+                                return l.textContent;
+                            })
+                            .join("\n");
+                        var done = function () {
+                            copy.textContent = "Másolva";
+                            setTimeout(function () {
+                                copy.textContent = "Másolás";
+                            }, 1500);
+                        };
+                        var fallback = function () {
+                            var range = document.createRange();
+                            range.selectNodeContents(sol.querySelector("pre"));
+                            var s = window.getSelection();
+                            s.removeAllRanges();
+                            s.addRange(range);
+                            copy.textContent = "Kijelölve – Ctrl+C";
+                        };
+                        try {
+                            navigator.clipboard.writeText(text).then(done, fallback);
+                        } catch (e) {
+                            fallback();
+                        }
+                    });
+                });
+            })();
+        </script>
+    </body>
+</html>
